@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Availability Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header Section -->
+        <header class="dashboard-header">
+            <div class="header-content">
+    <div class="dashboard-title-container">
+        <img src="image copy.png" alt="accenture-logo" class="accenture-logo">
+        <div class="title-text-container">
+            <h3 class="dashboard-title">AccentureEmployee Availability Dashboard</h3>
+            <p class="dashboard-subtitle">Track and analyze employee availability across your organization</p>
+        </div>
+    </div>
+</div>
+
+            <div class="header-stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalEmployees">0</div>
+                    <div class="stat-label">Total Employees</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="highAvailability">0</div>
+                    <div class="stat-label">High Availability</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="lastUpdated">--:--</div>
+                    <div class="stat-label">Last Updated</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="control-group">
+                <button id="loadDataBtn" class="primary-button">
+                    📊 Load Data from Default File
+                </button>
+                <button id="uploadBtn" class="secondary-button">
+                    📁 Upload Excel/CSV File
+                </button>
+                <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display: none;">
+            </div>
+            <div class="control-group">
+                <button id="refreshDataBtn" class="secondary-button">🔄 Refresh Data</button>
+                <button id="exportBtn" class="secondary-button">💾 Export All Data</button>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingContainer" class="loading-container">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Loading employee data...</div>
+            <p>Please check if the backend server is running.</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorContainer" class="error-container" style="display: none;">
+            <div class="error-icon">⚠️</div>
+            <h3 class="error-title">Failed to connect to the server</h3>
+            <p class="error-message" id="errorMessage">Please check your connection and try again.</p>
+            <button id="retryBtn" class="primary-button">🔄 Retry</button>
+        </div>
+
+        <!-- Charts Container -->
+        <div id="chartsContainer" class="charts-container" style="display: none;">
+            <!-- Donut Chart Section -->
+            <div id="donutChartSection" class="chart-section">
+                <div class="chart-header">
+                    <h2 class="chart-title">📊 Availability Distribution</h2>
+                    <p class="chart-description">Click on chart segments or legend items to view detailed employee lists</p>
+                </div>
+                <div class="donut-wrapper">
+                    <canvas id="donutChart"></canvas>
+                    <div class="chart-legend" id="chartLegend">
+                        <!-- Legend items will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KEPT: All Employees Table -->
+        <div id="tableContainer" class="table-container" style="display: none;">
+            <div class="table-header">
+                <h2>📋 All Employees</h2>
+                <div class="table-controls">
+                    <button id="toggleTableBtn" class="secondary-button">🔽 Show All Employees</button>
+                    <button id="exportBtn" class="secondary-button">💾 Export Data</button>
+                </div>
+            </div>
+            <div class="table-wrapper" style="display: none;">
+                <table id="employeeTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Employee Name</th>
+                            <th>Email</th>
+                            <th>Availability %</th>
+                            <th>Category</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- High Availability Table -->
+        <div id="highAvailabilityContainer" class="table-container" style="display: none;">
+            <div class="table-header">
+                <h2>🟢 High Availability Employees (71-100%)</h2>
+                <div class="table-controls">
+                    <button id="toggleHighAvailabilityBtn" class="secondary-button">🔽 Show High Availability</button>
+                    <button id="exportHighAvailabilityBtn" class="secondary-button">💾 Export High Availability</button>
+                </div>
+            </div>
+            <div class="table-wrapper" style="display: none;">
+                <table id="highAvailabilityTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Employee Name</th>
+                            <th>Email</th>
+                            <th>Availability %</th>
+                            <th>Category</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Medium Availability Table -->
+        <div id="mediumAvailabilityContainer" class="table-container" style="display: none;">
+            <div class="table-header">
+                <h2>🟡 Medium Availability Employees (51-70%)</h2>
+                <div class="table-controls">
+                    <button id="toggleMediumAvailabilityBtn" class="secondary-button">🔽 Show Medium Availability</button>
+                    <button id="exportMediumAvailabilityBtn" class="secondary-button">💾 Export Medium Availability</button>
+                </div>
+            </div>
+            <div class="table-wrapper" style="display: none;">
+                <table id="mediumAvailabilityTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Employee Name</th>
+                            <th>Email</th>
+                            <th>Availability %</th>
+                            <th>Category</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Low Availability Table -->
+        <div id="lowAvailabilityContainer" class="table-container" style="display: none;">
+            <div class="table-header">
+                <h2>🔴 Low Availability Employees (0-50%)</h2>
+                <div class="table-controls">
+                    <button id="toggleLowAvailabilityBtn" class="secondary-button">🔽 Show Low Availability</button>
+                    <button id="exportLowAvailabilityBtn" class="secondary-button">💾 Export Low Availability</button>
+                </div>
+            </div>
+            <div class="table-wrapper" style="display: none;">
+                <table id="lowAvailabilityTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Employee Name</th>
+                            <th>Email</th>
+                            <th>Availability %</th>
+                            <th>Category</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            <div class="footer-content">
+                <div class="footer-text">
+                    Employee Availability Dashboard - Real-time insights into workforce availability
+                </div>
+                <div class="footer-links">
+                    <button id="settingsBtn" class="footer-button">⚙️ Settings</button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
